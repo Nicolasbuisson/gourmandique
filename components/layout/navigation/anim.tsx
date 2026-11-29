@@ -16,6 +16,19 @@ export const opacity: Variants = {
   },
 };
 
+// "lift" slides a photo up out of its box; "rest" snaps it back in place,
+// instantly, since it's hidden behind the current photo by then.
+export const curtain: Variants = {
+  rest: {
+    y: 0,
+    transition: { duration: 0 },
+  },
+  lift: {
+    y: "-100%",
+    transition: { duration: 0.7, ease: [0.76, 0, 0.24, 1] },
+  },
+};
+
 export const height: Variants = {
   initial: {
     height: 0,

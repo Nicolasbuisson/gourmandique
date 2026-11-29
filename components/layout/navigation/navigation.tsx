@@ -9,7 +9,8 @@ import { Body } from "./body";
 import { Footer } from "./footer";
 import { HeaderImage } from "./headerImage";
 
-// The menu's pages, in order, with the photo shown while each is hovered.
+// The menu's pages, in order, with the photo shown once each is hovered (home's
+// until then).
 // Titles and alt text come from the dictionary.
 const LINKS = [
   { key: "home", href: "/", src: "mimiWeddingCake.jpg" },
@@ -49,11 +50,7 @@ export const Nav = ({ labels }: { labels: Dictionary["nav"] }) => {
           />
           <Footer labels={labels.credits} />
         </div>
-        <HeaderImage
-          src={links[selectedLink.index]!.src}
-          isActive={selectedLink.isActive}
-          alt={links[selectedLink.index]!.alt}
-        />
+        <HeaderImage images={links} index={selectedLink.index} />
       </div>
     </motion.div>
   );
