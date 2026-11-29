@@ -99,7 +99,7 @@ function StatCard({ item, locale }: { item: StatItem; locale: string }) {
       }
       className="flex flex-col rounded-card bg-surface-raised p-6 shadow-soft"
     >
-      <p className="font-display text-h1 text-accent tabular-nums">
+      <p className="text-h1 text-accent tabular-nums">
         <span aria-hidden>
           {format(count)}
           {item.suffix}
