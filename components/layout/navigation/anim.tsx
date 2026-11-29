@@ -16,17 +16,19 @@ export const opacity: Variants = {
   },
 };
 
-// "lift" slides a photo up out of its box; "rest" snaps it back in place,
-// instantly, since it's hidden behind the current photo by then.
-export const curtain: Variants = {
-  rest: {
-    y: 0,
-    transition: { duration: 0 },
-  },
-  lift: {
-    y: "-100%",
-    transition: { duration: 0.7, ease: [0.76, 0, 0.24, 1] },
-  },
+// The menu photo's curtain. A photo that starts from rest uses the tween; one
+// that's interrupted mid-move switches to the spring, which keeps its current
+// speed instead of restarting the ease from a standstill. The spring has the
+// tween's duration and no bounce, so it settles the same way.
+export const curtainTween: Transition = {
+  duration: 0.7,
+  ease: [0.76, 0, 0.24, 1],
+};
+
+export const curtainSpring: Transition = {
+  type: "spring",
+  visualDuration: 0.7,
+  bounce: 0,
 };
 
 export const height: Variants = {
