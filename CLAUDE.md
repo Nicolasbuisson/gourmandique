@@ -13,8 +13,8 @@ source of truth; don't re-derive their decisions from the code.
 - **[PAGE_STRUCTURE.md](PAGE_STRUCTURE.md)** says what each page **is**: the
   route map, the sections on every page in order with their `id`s, the
   section anatomy (container, vertical rhythm), the shared section components
-  in `components/sections/`, how copy reaches them (the dictionaries), and the
-  pending `/search` → `/shop` rename. Read it when adding or changing a page,
+  in `components/sections/`, how copy reaches them (the dictionaries), and how
+  `/shop` maps to the template's search route. Read it when adding or changing a page,
   route, or section.
 - **[DESIGN_SYSTEM.md](DESIGN_SYSTEM.md)** says what things **look like**:
   colour ramps and semantic tokens, typography (`font-display`, `text-h*`),

@@ -23,8 +23,8 @@ files all sit under `app/[lang]/`.
 | Page    | Route                | File                                    | Status                                      |
 | ------- | -------------------- | --------------------------------------- | ------------------------------------------- |
 | Home    | `/`                  | `app/[lang]/page.tsx`                   | Exists — template content, replace          |
-| Shop    | `/shop`              | `app/[lang]/shop/page.tsx`              | Rename of `app/[lang]/search/` — see below  |
-| Shop    | `/shop/[collection]` | `app/[lang]/shop/[collection]/page.tsx` | Rename of `app/[lang]/search/[collection]/` |
+| Shop    | `/shop`              | `app/[lang]/shop/page.tsx`              | Exists — template search route, renamed     |
+| Shop    | `/shop/[collection]` | `app/[lang]/shop/[collection]/page.tsx` | Exists — template search route, renamed     |
 | Wedding | `/wedding`           | `app/[lang]/wedding/page.tsx`           | To build                                    |
 | About   | `/about`             | `app/[lang]/about/page.tsx`             | To build                                    |
 | Contact | `/contact`           | `app/[lang]/contact/page.tsx`           | To build                                    |
@@ -35,38 +35,31 @@ win over dynamic ones in Next.js routing, so creating `app/[lang]/about/`
 shadows any Shopify page with the handle `about`. That is intended — just don't expect a Shopify
 page named `wedding` or `contact` to render once these folders exist.
 
-### `/search` → `/shop`
+### `/shop` is the template's search route
 
-`/shop` **is** the template's search route, renamed. There is no separate search
-page: the navbar search box lands on `/shop?q=…`, and the products section
-renders query results when `q` is present and the full catalogue when it isn't.
-That keeps one browse surface with one filter and sort UI.
+`/shop` **is** the template's `/search` route, renamed (the folder is
+`app/[lang]/shop/`). There is no separate search page: the navbar search box
+lands on `/shop?q=…`, and the products section renders query results when `q`
+is present and the full catalogue when it isn't. That keeps one browse surface
+with one filter and sort UI.
 
-Move `app/[lang]/search/` → `app/[lang]/shop/` (`page.tsx`, `layout.tsx`, `loading.tsx`,
-`children-wrapper.tsx`, `[collection]/page.tsx`,
-`[collection]/opengraph-image.tsx`), then fix the five places that hardcode the
-old path:
+Besides the folder name, the route path is hardcoded in five places. If the
+route ever moves again, change all of them in the same pass:
 
-- [navbar/search.tsx:12](components/layout/navbar/search.tsx#L12) — the form
-  `action="/search"`
-- [lib/shopify/index.ts:152](lib/shopify/index.ts#L152) — collection `path` in
-  `reshapeCollection`
-- [lib/shopify/index.ts:366](lib/shopify/index.ts#L366) and
-  [:386](lib/shopify/index.ts#L386) — the synthetic "All" collection, in both
-  the unconfigured and configured branches
-- [lib/shopify/index.ts:423](lib/shopify/index.ts#L423) — `getMenu`'s
-  `.replace("/collections", "/search")`, which rewrites Shopify menu URLs
+- [navbar/search.tsx](components/layout/navbar/search.tsx) — the form `action`
+- [lib/shopify/index.ts](lib/shopify/index.ts) — collection `path` in
+  `reshapeCollection`; the synthetic "All" collection's `path`, in both the
+  unconfigured and configured branches of `getCollections`; and `getMenu`'s
+  `.replace("/collections", "/shop")`, which rewrites Shopify menu URLs
 
 These paths stay locale-free: the components that render them add the prefix
-(`Collections` runs each collection's `path` through `localizePath`).
+(`Collections` runs each collection's `path` through `localizePath`). Missing
+one of them breaks the sidebar links, the "All" entry or the Shopify header menu
+silently, with valid-looking links to a 404.
 
-The sidebar links, the "All" entry and the Shopify header menu all break
-silently if any one of these is missed — they produce valid-looking links to a 404. Grep for `/search` after the move; it should return nothing outside
-`components/layout/search/` (a directory name, not a route — leave it, or rename
-it to `components/layout/shop/` in the same pass).
-
-Add a permanent redirect in `next.config.ts` from `/search` to `/shop`
-(preserving `q`) if any links have gone out already; skip it if not.
+`components/layout/search/` keeps its name: it is a directory, not a route.
+No redirect from `/search` exists, since no links had gone out before the
+rename.
 
 ---
 
@@ -272,7 +265,7 @@ Products section notes:
 - Collection filtering and sort already work via search params — keep that
   contract so links like `/shop?sort=price-asc` stay shareable.
 - Needs an **empty state** (no products in a collection) and a **loading state**
-  (reuse the pattern in [search/loading.tsx](app/[lang]/search/loading.tsx)).
+  (reuse the pattern in [shop/loading.tsx](app/[lang]/shop/loading.tsx)).
 - On mobile the collection sidebar collapses above the grid — that behaviour is
   in the existing search layout; don't rebuild it.
 
@@ -365,7 +358,7 @@ Per-page checklist as each one is built:
 
 - `generateMetadata` with a real title and description, both from the page's
   `metadata.*` keys in the dictionaries (`metadata.shop` already exists for
-  `/search`; move it with the route). Add `alternates.languages` for both
+  `/shop`). Add `alternates.languages` for both
   locales, as the home page does.
 - Every string in both dictionaries, every link through `localizePath`. Check
   the page at `/en/…` and `/fr/…` before calling it done: French runs about

@@ -145,7 +145,7 @@ const reshapeCollection = (
 
   return {
     ...collection,
-    path: `/search/${collection.handle}`,
+    path: `/shop/${collection.handle}`,
   };
 };
 
@@ -359,7 +359,7 @@ export async function getCollections(): Promise<Collection[]> {
           title: "All",
           description: "All products",
         },
-        path: "/search",
+        path: "/shop",
         updatedAt: new Date().toISOString(),
       },
     ];
@@ -378,7 +378,7 @@ export async function getCollections(): Promise<Collection[]> {
         title: "All",
         description: "All products",
       },
-      path: "/search",
+      path: "/shop",
       updatedAt: new Date().toISOString(),
     },
     // Filter out the `hidden` collections.
@@ -413,7 +413,7 @@ export async function getMenu(handle: string): Promise<Menu[]> {
       title: item.title,
       path: item.url
         .replace(domain, "")
-        .replace("/collections", "/search")
+        .replace("/collections", "/shop")
         .replace("/pages", ""),
     })) || []
   );
