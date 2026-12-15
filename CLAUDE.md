@@ -68,6 +68,16 @@ client components. The "Languages" section of PAGE_STRUCTURE.md has the details.
 - `pnpm test` runs a Prettier check (the only test there is).
 - `pnpm prettier` formats the repo.
 
+## Testing in the browser
+
+- **Wedding booking form (`/wedding#booking`), once built:** test it end to
+  end in Chrome with Claude in Chrome (`/chrome`, the `claude-in-chrome`
+  tools) against `pnpm dev`. Submit it filled in and with fields missing, try a
+  date inside the lead time, and check that server-side errors show and that
+  the success state replaces the form without navigating away. Do this on both
+  `/en/wedding` and `/fr/wedding`. The form's requirements are in the Wedding
+  section of PAGE_STRUCTURE.md.
+
 ## Keeping the docs current
 
 When a decision in either doc changes, or a "To build" / "open decision" item

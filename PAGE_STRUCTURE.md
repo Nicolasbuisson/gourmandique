@@ -28,7 +28,7 @@ files all sit under `app/[lang]/`.
 | Wedding | `/wedding`           | `app/[lang]/wedding/page.tsx`           | To build                                    |
 | About   | `/about`             | `app/[lang]/about/page.tsx`             | To build                                    |
 | Contact | `/contact`           | `app/[lang]/contact/page.tsx`           | To build                                    |
-| Product | `/product/[handle]`  | `app/[lang]/product/[handle]/page.tsx`  | Exists — template                           |
+| Product | `/product/[handle]`  | `app/[lang]/product/[handle]/page.tsx`  | Exists — template; custom cake CTA to build |
 
 **`app/[lang]/[page]/page.tsx` is a Shopify-CMS catch-all.** Static segments
 win over dynamic ones in Next.js routing, so creating `app/[lang]/about/`
@@ -305,12 +305,37 @@ Booking section notes:
 
 Meriem is the product differentiator. This page is a story, then a nudge.
 
-| #   | Section   | `id`        | Purpose                                   | Content / data                                                                                                                                                          | Inspiration                                                                                                                                                                                            |
-| --- | --------- | ----------- | ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 1   | Hero      | `hero`      | Meet Meriem and her passion for baking    |                                                                                                                                                                         | effect could be [Olivier Larose — background image parallax](https://blog.olivierlarose.com/tutorials/background-image-parallax) with this layout as inspo: https://saaslandingpage.com/join-about-us/ |
-| 2   | Stats     | `stats`     | Ground the story in numbers               | Same component as Home; may reuse the same figures.                                                                                                                     | [Lemon Squeezy](https://saaslandingpage.com/lemon-squeezy-about-us/), [Join](https://saaslandingpage.com/join-about-us/)                                                                               |
-| 3   | Instagram | `instagram` | Show it's a living bakery; push to follow | **Live feed** via the Instagram API: carousel of the latest posts, each linking to Instagram, plus a follow CTA with the handle. `InstaSection` in `components/insta/`. | Same as alexonmedia, but modify styling                                                                                                                                                                |
-| 4   | CTA       | `cta`       | Convert the reader who now likes her      | `CtaBanner` on `bg-accent` with `text-on-accent`. Primary → `/shop`, secondary → `/wedding`. Background images of pastries + wedding cakes.                             |                                                                                                                                                                                                        |
+| #   | Section   | `id`        | Purpose                                   | Content / data                                                                                                                                                                                                                     | Inspiration                                                                                                                                                                                            |
+| --- | --------- | ----------- | ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1   | Hero      | `hero`      | Meet Meriem and her passion for baking    |                                                                                                                                                                                                                                    | effect could be [Olivier Larose — background image parallax](https://blog.olivierlarose.com/tutorials/background-image-parallax) with this layout as inspo: https://saaslandingpage.com/join-about-us/ |
+| 2   | Story     | `story`     | Tell how it started; show it's home made  | **Page-local.** Meriem's story in a few short paragraphs, with cut-out products (pastries, cakes) drifting past the text in parallax upwards and slightly to the side, each with a drop shadow. See the Story section notes below. | [Maison Uriel — founder](https://maison-uriel.com/founder)                                                                                                                                             |
+| 3   | Stats     | `stats`     | Ground the story in numbers               | Same component as Home; may reuse the same figures.                                                                                                                                                                                | [Lemon Squeezy](https://saaslandingpage.com/lemon-squeezy-about-us/), [Join](https://saaslandingpage.com/join-about-us/)                                                                               |
+| 4   | Instagram | `instagram` | Show it's a living bakery; push to follow | **Live feed** via the Instagram API: carousel of the latest posts, each linking to Instagram, plus a follow CTA with the handle. `InstaSection` in `components/insta/`.                                                            | Same as alexonmedia, but modify styling                                                                                                                                                                |
+| 5   | CTA       | `cta`       | Convert the reader who now likes her      | `CtaBanner` on `bg-accent` with `text-on-accent`. Primary → `/shop`, secondary → `/wedding`. Background images of pastries + wedding cakes.                                                                                        |                                                                                                                                                                                                        |
+
+Story section notes:
+
+- **The point is the products, not photos of them.** Individual pastries and
+  cakes, cut out of their background, scroll upward and sideways past the text
+  at different speeds, each casting its own drop shadow. Seeing the actual
+  things, as objects on the page, is what makes it read as home made rather
+  than as a stock bakery site.
+- **To build: the cut-outs.** None exist yet. Extract them from the photos we
+  already have (`public/images/`, the Shopify product images, Meriem's
+  Instagram): remove the background, crop tight, export as WebP with
+  transparency. Keep them in `public/images/cutouts/`. Pick shots where the
+  product is whole, sharp and lit from roughly the same side, or the shadows
+  won't agree with each other.
+- The shadow is CSS `filter: drop-shadow(…)`, which follows the cut-out's
+  outline; `box-shadow` would draw a rectangle around the transparent image.
+  Take its values from the shadow tokens in
+  [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md), adding one to `@theme` if none fits.
+- Motion is GSAP `ScrollTrigger` scrubbed to the scroll, a different speed and
+  direction per product. With reduced motion the products sit still in their
+  resting positions.
+- The products are decorative next to the text (`alt=""`); the story itself is
+  in the dictionaries under `about.story`. Use `next/image` with explicit
+  `sizes`.
 
 Instagram section notes:
 
@@ -344,6 +369,30 @@ Notes:
   If both pages post an enquiry, share one server action and one email template.
 - Give the section top padding (`pt-14 md:pt-20`) so it doesn't collide with the
   navbar in the absence of a hero.
+
+---
+
+## Product — `/product/[handle]`
+
+Still the template's product page. Not yet broken into sections; the one
+planned change is below.
+
+**To build: custom cake CTA.** A secondary CTA on the product page, next to
+add-to-cart, for the customer who wants something more customised than the
+product as listed. It opens a custom cake request form in a modal on the
+product page (no navigation), and the form sends an email to the bakery.
+
+- Fields: the usual enquiry fields (name, email, phone, date needed, message
+  describing the cake) plus an **inspiration picture upload**. Pre-fill which
+  product they came from.
+- Same server-side validation as the booking and contact forms, sharing their
+  server action and email template where it fits. The success state replaces
+  the form inside the modal.
+- The upload is the new part. Server actions cap request bodies at 1 MB by
+  default (`serverActions.bodySizeLimit`), so either raise that, or upload the
+  image to storage first and email a link. Limit file type and size on both
+  client and server either way.
+- Open: whether the CTA shows on every product or only on cakes.
 
 ---
 
